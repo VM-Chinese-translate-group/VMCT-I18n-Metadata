@@ -1,0 +1,15 @@
+[
+  {
+    "targetVersion": "1.20.1-10.0.5",
+    "minecraft": "1.20.1",
+    "loader": "forge",
+    "forge": "47.4.10",
+    "side": "CLIENT",
+    "target": "theoneprobe",
+    "id": "vmct_i18n_theoneprobe",
+    "patchVersion": "1.0.0",
+    "tag": "theoneprobe-8b822a0a3de5c831f7ccfeaa8ff3bf49f8a9c48c",
+    "sha256": "b4e2aa3c879c96808d8259214359ee7bce7febb026560124ba9740512088b2ba",
+    "bytes": 590291
+  }
+]
