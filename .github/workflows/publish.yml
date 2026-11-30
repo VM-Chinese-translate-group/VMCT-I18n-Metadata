@@ -39,14 +39,14 @@ jobs:
           set -euo pipefail
           gh release view data >/dev/null 2>&1 || gh release create data --title "Patch catalog" --latest=false
           shopt -s nullglob
-          for jar in dist/*.jar; do
-            asset="${jar##*/}"
+          for zip in dist/*.zip; do
+            asset="${zip##*/}"
             if ! gh release download data --pattern "$asset" --output "$RUNNER_TEMP/$asset"; then
-              gh release upload data "$jar"
+              gh release upload data "$zip"
             else
-              cmp "$jar" "$RUNNER_TEMP/$asset"
+              cmp "$zip" "$RUNNER_TEMP/$asset"
             fi
-            aliyun oss cp "$jar" "oss://vmct-resources/vmct-i18n/$asset" --region cn-beijing --endpoint oss-cn-beijing.aliyuncs.com \
+            aliyun oss cp "$zip" "oss://vmct-resources/vmct-i18n/$asset" --region cn-beijing --endpoint oss-cn-beijing.aliyuncs.com \
               --meta 'Cache-Control:public,max-age=31536000,immutable' --force
           done
           python3 publish.py dist --verify-esa

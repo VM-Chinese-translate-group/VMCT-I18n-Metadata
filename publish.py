@@ -27,6 +27,8 @@ def manifest():
     rows = []
     for path in sorted(Path("mods").glob("*.json")):
         for row in json.loads(path.read_text(encoding="utf-8")):
+            if row.get("packageFormat") != 1:
+                raise ValueError(f"{path} contains a patch outside the VMCT ZIP format")
             target = field(ID, row["target"])
             if target != path.stem:
                 raise ValueError(f"{path} contains data for {target}")
@@ -52,7 +54,7 @@ def manifest():
             tag = field(TOKEN, row["tag"])
             if not re.fullmatch(re.escape(target) + "-[0-9a-f]{40}", tag):
                 raise ValueError(f"Invalid source release tag for {target}")
-            name = f"vmct-i18n-{target}-{release}-{digest[:12]}.jar"
+            name = f"vmct-i18n-{target}-{release}-{digest[:12]}.zip"
             asset = (GITHUB + tag + "/" + name, digest, length)
             if name in assets and assets[name][1:] != asset[1:]:
                 raise ValueError(f"Patch filename collision: {name}")
@@ -79,7 +81,7 @@ def stage(folder, sequence):
     for name, (url, digest, length) in assets.items():
         (folder / name).write_bytes(fetch(url, digest, length))
     ordered = sorted(rows, key=lambda r: (r["target"], r["targetVersion"], r["minecraft"], r["forge"], r["side"]))
-    payload = [f"format=1\nsequence={sequence}\ncount={len(ordered)}\n"]
+    payload = [f"format=2\nsequence={sequence}\ncount={len(ordered)}\n"]
     for index, row in enumerate(ordered):
         payload.extend(f"patch.{index}.{key}={value}\n" for key, value in row.items())
     encoded = "".join(payload).encode("ascii")
