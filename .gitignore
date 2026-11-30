@@ -1,0 +1,5 @@
+/build/
+/.forge/
+/.input/
+/dist/
+__pycache__/

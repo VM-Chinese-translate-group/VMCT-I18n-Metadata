@@ -1,0 +1,107 @@
+"""Validate patch metadata and stage the same verified bytes for GitHub and ESA."""
+import base64
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+from urllib.request import Request, urlopen
+
+DIGEST = re.compile(r"[0-9a-f]{64}")
+TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.+-]{0,127}")
+ID = re.compile(r"[a-z][a-z0-9_]{1,63}")
+GITHUB = "https://github.com/VM-Chinese-translate-group/VMCT-I18n-Patches/releases/download/"
+ESA = "https://files.vmct.top/vmct-i18n/"
+MAXIMUM = 16 * 1024 * 1024
+
+def field(pattern, value):
+    if not isinstance(value, str) or not pattern.fullmatch(value):
+        raise ValueError(f"Invalid metadata value {value!r}")
+    return value
+
+def manifest():
+    seen = set()
+    assets = {}
+    rows = []
+    for path in sorted(Path("mods").glob("*.json")):
+        for row in json.loads(path.read_text(encoding="utf-8")):
+            target = field(ID, row["target"])
+            if target != path.stem:
+                raise ValueError(f"{path} contains data for {target}")
+            version = field(TOKEN, row["targetVersion"])
+            mc = field(TOKEN, row["minecraft"])
+            loader = field(TOKEN, row["loader"])
+            forge = field(TOKEN, row["forge"])
+            side = row["side"]
+            if side not in ("CLIENT", "SERVER", "BOTH"):
+                raise ValueError(f"Invalid side for {target}: {side}")
+            for actual in ("CLIENT", "SERVER") if side == "BOTH" else (side,):
+                combination = (target, version, mc, loader, forge, actual)
+                if combination in seen:
+                    raise ValueError(f"Overlapping patch compatibility: {combination}")
+                seen.add(combination)
+
+            patch_id = field(ID, row["id"])
+            release = field(TOKEN, row["patchVersion"])
+            digest = field(DIGEST, row["sha256"])
+            length = row["bytes"]
+            if patch_id == target or type(length) is not int or not 0 < length <= MAXIMUM:
+                raise ValueError(f"Invalid patch identity or size for {target}")
+            tag = field(TOKEN, row["tag"])
+            if not re.fullmatch(re.escape(target) + "-[0-9a-f]{40}", tag):
+                raise ValueError(f"Invalid source release tag for {target}")
+            name = "patch-" + digest + ".jar"
+            assets[name] = (GITHUB + tag + "/" + name, digest, length)
+            rows.append(dict(target=target, targetVersion=version, minecraft=mc, loader=loader, forge=forge,
+                             side=side, id=patch_id, patchVersion=release, sha256=digest, bytes=length))
+            if "targetSha256" in row:
+                rows[-1]["targetSha256"] = field(DIGEST, row["targetSha256"])
+    return rows, assets
+
+def fetch(url, digest, length):
+    request = Request(url, headers={"User-Agent": "VMCT-I18n-CI", "Cache-Control": "no-cache"})
+    with urlopen(request, timeout=120) as response:
+        data = response.read(length + 1)
+    if len(data) != length or sha256(data).hexdigest() != digest:
+        raise ValueError(f"Patch SHA-256 or size mismatch at {url}")
+    return data
+
+def stage(folder, sequence):
+    rows, assets = manifest()
+    if not 0 < sequence or len(rows) > 256:
+        raise ValueError("Invalid catalog sequence or size")
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, (url, digest, length) in assets.items():
+        (folder / name).write_bytes(fetch(url, digest, length))
+    ordered = sorted(rows, key=lambda r: (r["target"], r["targetVersion"], r["minecraft"], r["forge"], r["side"]))
+    payload = [f"format=1\nsequence={sequence}\ncount={len(ordered)}\n"]
+    for index, row in enumerate(ordered):
+        payload.extend(f"patch.{index}.{key}={value}\n" for key, value in row.items())
+    encoded = "".join(payload).encode("ascii")
+    signer = base64.b64decode(os.environ["VMCT_SIGNING_KEY"], validate=True)
+    with tempfile.TemporaryDirectory() as scratch:
+        key = Path(scratch) / "signer.der"
+        key.touch(mode=0o600)
+        key.write_bytes(signer)
+        source = Path(scratch) / "catalog.properties"
+        source.write_bytes(encoded)
+        signed = subprocess.check_output(
+            ["openssl", "pkeyutl", "-sign", "-rawin", "-keyform", "DER", "-inkey", key, "-in", source]
+        )
+    envelope = base64.b64encode(encoded) + b"\n" + base64.b64encode(signed) + b"\n"
+    (folder / "catalog.signed").write_bytes(envelope)
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("--sequence", type=int)
+    parser.add_argument("--verify-esa", action="store_true")
+    args = parser.parse_args()
+    if args.verify_esa:
+        for name, (_, digest, length) in manifest()[1].items():
+            fetch(ESA + name, digest, length)
+    else:
+        stage(args.folder, args.sequence)

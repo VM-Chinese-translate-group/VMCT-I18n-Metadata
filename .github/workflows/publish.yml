@@ -1,0 +1,73 @@
+name: Publish patch catalog
+on:
+  push:
+    branches: [main]
+    paths: [mods/**, publish.py, .github/workflows/publish.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: catalog-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: aliyun/setup-aliyun-cli-action@v1
+      - uses: aliyun/configure-aliyun-credentials-action@v1
+        with:
+          oidc-provider-arn: ${{ vars.ALIYUN_OIDC_PROVIDER }}
+          role-to-assume: ${{ vars.ALIYUN_PUBLISH_ROLE }}
+      - name: Stage and sign the catalog
+        env:
+          VMCT_SIGNING_KEY: ${{ secrets.VMCT_SIGNING_KEY }}
+        run: python3 publish.py dist --sequence "$(git rev-list --count HEAD)"
+      - name: Mirror checked patch files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release view data >/dev/null 2>&1 || gh release create data --title "Patch catalog" --latest=false
+          shopt -s nullglob
+          for jar in dist/*.jar; do
+            asset="${jar##*/}"
+            if ! gh release download data --pattern "$asset" --output "$RUNNER_TEMP/$asset"; then
+              gh release upload data "$jar"
+            else
+              cmp "$jar" "$RUNNER_TEMP/$asset"
+            fi
+            aliyun oss cp "$jar" "oss://vmct-resources/vmct-i18n/$asset" --endpoint oss-cn-beijing.aliyuncs.com \
+              --meta 'Cache-Control:public,max-age=31536000,immutable' --force
+          done
+          python3 publish.py dist --verify-esa
+      - name: Publish and verify matching catalogs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release upload data dist/catalog.signed --clobber
+          aliyun oss cp dist/catalog.signed oss://vmct-resources/vmct-i18n/catalog.signed \
+            --endpoint oss-cn-beijing.aliyuncs.com --meta 'Cache-Control:no-cache,max-age=0,must-revalidate' --force
+          aliyun esa PurgeCaches --region cn-hangzhou --SiteId 173850988714216 --Type file \
+            --Content '{"Files":["https://files.vmct.top/vmct-i18n/catalog.signed"]}' --Force true
+          gh release download data --pattern catalog.signed --output "$RUNNER_TEMP/github-catalog.signed"
+          cmp dist/catalog.signed "$RUNNER_TEMP/github-catalog.signed"
+          for attempt in {1..12}; do
+            if curl -fsSL --max-time 15 -H 'Cache-Control: no-cache' \
+                https://files.vmct.top/vmct-i18n/catalog.signed -o "$RUNNER_TEMP/esa-catalog.signed" &&
+                cmp dist/catalog.signed "$RUNNER_TEMP/esa-catalog.signed"; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
