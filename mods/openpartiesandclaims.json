@@ -8,8 +8,9 @@
     "target": "openpartiesandclaims",
     "id": "vmct_i18n_openpartiesandclaims",
     "patchVersion": "1.0.0",
-    "tag": "openpartiesandclaims-a6326a5dc442128946593fed40748970997717d6",
-    "sha256": "7d269cfb3f6e5341b30b0b9e7838183742ea6875f49783b9c48e5d2823b3f882",
-    "bytes": 581273
+    "tag": "openpartiesandclaims-72cf7b38a5c5e766bdf182dfd6e0d7d8722f3ac6",
+    "packageFormat": 1,
+    "sha256": "b04a97d9005207628814a55b4846f75be6a80b213dead46ab1d06eea40ff78c3",
+    "bytes": 10734
   }
 ]
