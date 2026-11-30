@@ -7,10 +7,10 @@
     "side": "BOTH",
     "target": "openpartiesandclaims",
     "id": "vmct_i18n_openpartiesandclaims",
-    "patchVersion": "1.0.0",
-    "tag": "openpartiesandclaims-72cf7b38a5c5e766bdf182dfd6e0d7d8722f3ac6",
+    "patchVersion": "1.0.1",
+    "tag": "openpartiesandclaims-0a4875e8d59496f2a3c3adf60f08a84a2dd20019",
     "packageFormat": 1,
-    "sha256": "b04a97d9005207628814a55b4846f75be6a80b213dead46ab1d06eea40ff78c3",
-    "bytes": 10734
+    "sha256": "fcea83e392310b34deca13c54f4c736628360d49d45aa3c9789863340127855d",
+    "bytes": 11575
   }
 ]
