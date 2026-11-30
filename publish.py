@@ -52,8 +52,11 @@ def manifest():
             tag = field(TOKEN, row["tag"])
             if not re.fullmatch(re.escape(target) + "-[0-9a-f]{40}", tag):
                 raise ValueError(f"Invalid source release tag for {target}")
-            name = "patch-" + digest + ".jar"
-            assets[name] = (GITHUB + tag + "/" + name, digest, length)
+            name = f"vmct-i18n-{target}-{release}-{digest[:12]}.jar"
+            asset = (GITHUB + tag + "/" + name, digest, length)
+            if name in assets and assets[name][1:] != asset[1:]:
+                raise ValueError(f"Patch filename collision: {name}")
+            assets[name] = asset
             rows.append(dict(target=target, targetVersion=version, minecraft=mc, loader=loader, forge=forge,
                              side=side, id=patch_id, patchVersion=release, sha256=digest, bytes=length))
             if "targetSha256" in row:
