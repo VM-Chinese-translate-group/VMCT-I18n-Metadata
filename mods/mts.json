@@ -8,9 +8,9 @@
     "side": "BOTH",
     "target": "mts",
     "id": "vmct_i18n_patches",
-    "patchVersion": "1.0.0",
-    "tag": "mts-f2b4dd479188fd5ac03e1da7e210da709b6efc05",
-    "sha256": "ef2dc88ec3ba3992adef062813fd880c3d47fa6154af83231595ef64f720ff24",
-    "bytes": 650457
+    "patchVersion": "1.0.1",
+    "tag": "mts-3742608e4f24037586e07fe2388f87e4796e34e8",
+    "sha256": "54075e417765db2e2aab2206853bcb9047a66a5fcac7b70140385caa8d0c313e",
+    "bytes": 652978
   }
 ]
