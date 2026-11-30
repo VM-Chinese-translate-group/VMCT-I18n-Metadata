@@ -46,7 +46,7 @@ jobs:
             else
               cmp "$jar" "$RUNNER_TEMP/$asset"
             fi
-            aliyun oss cp "$jar" "oss://vmct-resources/vmct-i18n/$asset" --endpoint oss-cn-beijing.aliyuncs.com \
+            aliyun oss cp "$jar" "oss://vmct-resources/vmct-i18n/$asset" --region cn-beijing --endpoint oss-cn-beijing.aliyuncs.com \
               --meta 'Cache-Control:public,max-age=31536000,immutable' --force
           done
           python3 publish.py dist --verify-esa
@@ -57,7 +57,7 @@ jobs:
           set -euo pipefail
           gh release upload data dist/catalog.signed --clobber
           aliyun oss cp dist/catalog.signed oss://vmct-resources/vmct-i18n/catalog.signed \
-            --endpoint oss-cn-beijing.aliyuncs.com --meta 'Cache-Control:no-cache,max-age=0,must-revalidate' --force
+            --region cn-beijing --endpoint oss-cn-beijing.aliyuncs.com --meta 'Cache-Control:no-cache,max-age=0,must-revalidate' --force
           aliyun esa PurgeCaches --region cn-hangzhou --SiteId 173850988714216 --Type file \
             --Content '{"Files":["https://files.vmct.top/vmct-i18n/catalog.signed"]}' --Force true
           gh release download data --pattern catalog.signed --output "$RUNNER_TEMP/github-catalog.signed"
