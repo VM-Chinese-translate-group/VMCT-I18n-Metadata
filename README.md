@@ -4,7 +4,7 @@
 
 ## 发布流程
 
-[补丁仓库](https://github.com/VM-Chinese-translate-group/VMCT-I18n-Patches) 构建通过后，将制品上传到 GitHub Releases，再更新 `mods/` 中对应模组的数据。元数据工作流校验 JAR 的 SHA-256 与大小，把补丁镜像到 OSS 并从 ESA 验证可访问性，随后发布签名清单。
+[补丁仓库](https://github.com/VM-Chinese-translate-group/VMCT-I18n-Patches) 构建通过后，将制品上传到 GitHub Releases，再更新 `mods/` 中对应模组的数据。元数据工作流校验补丁 ZIP 的 SHA-256 与大小，把补丁镜像到 OSS 并从 ESA 验证可访问性，随后发布签名清单。
 
 入口通过 `https://files.vmct.top/vmct-i18n/` 读取清单和补丁。GitHub Releases 提供同一份签名清单及补丁文件。补丁文件名包含目标模组、补丁版本和 SHA-256 前 12 位。清单记录完整摘要，供入口模组检查更新和校验文件。
 
