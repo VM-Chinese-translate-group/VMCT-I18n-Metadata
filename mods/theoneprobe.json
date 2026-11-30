@@ -8,8 +8,9 @@
     "target": "theoneprobe",
     "id": "vmct_i18n_theoneprobe",
     "patchVersion": "1.0.1",
-    "tag": "theoneprobe-8bd9d93a083f67b1069b8f6367c16d15eaa4138a",
-    "sha256": "1a4df36361d277d487b98f0654c03fc67ed68bf1f41269fa5301eaee787f0ce9",
-    "bytes": 593336
+    "tag": "theoneprobe-739a7bb121bb23250c34c2f394af4dd0bf560c1e",
+    "packageFormat": 1,
+    "sha256": "c8d485764863b2859f69b17a325c244baf23354a95b910ee64ff14acfb5a5142",
+    "bytes": 22861
   }
 ]
