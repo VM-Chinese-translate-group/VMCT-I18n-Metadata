@@ -7,9 +7,9 @@
     "side": "CLIENT",
     "target": "theoneprobe",
     "id": "vmct_i18n_theoneprobe",
-    "patchVersion": "1.0.0",
-    "tag": "theoneprobe-7083280479515f1886f4600b021cbbe68e3fcac0",
-    "sha256": "8c747a01729ba18e51376f0a64523530e4e0da1561b5a2e58ec0bc327683afd6",
-    "bytes": 590291
+    "patchVersion": "1.0.1",
+    "tag": "theoneprobe-8bd9d93a083f67b1069b8f6367c16d15eaa4138a",
+    "sha256": "1a4df36361d277d487b98f0654c03fc67ed68bf1f41269fa5301eaee787f0ce9",
+    "bytes": 593336
   }
 ]
