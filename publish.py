@@ -15,6 +15,9 @@ ID = re.compile(r"[a-z][a-z0-9_]{1,63}")
 GITHUB = "https://github.com/VM-Chinese-translate-group/VMCT-I18n-Patches/releases/download/"
 ESA = "https://files.vmct.top/vmct-i18n/"
 MAXIMUM = 16 * 1024 * 1024
+PATCH_ASSET = re.compile(
+    r"patch-[0-9a-f]{64}\.jar|vmct-i18n-[a-z][a-z0-9_]*-[A-Za-z0-9_.+-]+-[0-9a-f]{12}\.(?:jar|zip)"
+)
 
 def field(pattern, value):
     if not isinstance(value, str) or not pattern.fullmatch(value):
@@ -98,15 +101,40 @@ def stage(folder, sequence):
     envelope = base64.b64encode(encoded) + b"\n" + base64.b64encode(signed) + b"\n"
     (folder / "catalog.signed").write_bytes(envelope)
 
+
+def obsolete_assets(assets, current):
+    names = {asset["name"] for asset in assets}
+    if not current or (current | {"catalog.signed"}) - names:
+        raise ValueError("The GitHub release is missing part of the published catalog")
+    # Keep every patch referenced by the new catalog, including separate compatibility entries.
+    return [asset for asset in assets if asset["name"] not in current and PATCH_ASSET.fullmatch(asset["name"])]
+
+
+def prune_release_assets():
+    repo = os.environ["GITHUB_REPOSITORY"]
+    current = set(manifest()[1])
+    release_id = int(subprocess.check_output(["gh", "api", f"repos/{repo}/releases/tags/data", "--jq", ".id"]))
+    pages = json.loads(subprocess.check_output(
+        ["gh", "api", "--paginate", "--slurp", f"repos/{repo}/releases/{release_id}/assets?per_page=100"]
+    ))
+    for asset in obsolete_assets([asset for page in pages for asset in page], current):
+        subprocess.run(["gh", "api", "--method", "DELETE", f"repos/{repo}/releases/assets/{asset['id']}"], check=True)
+        print(f"Deleted obsolete data release asset {asset['name']}")
+
+
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--sequence", type=int)
-    parser.add_argument("--verify-esa", action="store_true")
+    operation = parser.add_mutually_exclusive_group()
+    operation.add_argument("--verify-esa", action="store_true")
+    operation.add_argument("--prune-release-assets", action="store_true")
     args = parser.parse_args()
     if args.verify_esa:
         for name, (_, digest, length) in manifest()[1].items():
             fetch(ESA + name, digest, length)
+    elif args.prune_release_assets:
+        prune_release_assets()
     else:
         stage(args.folder, args.sequence)
