@@ -8,6 +8,7 @@ on:
 permissions:
   contents: write
   id-token: write
+  pull-requests: read
 
 concurrency:
   group: catalog-publish
@@ -71,3 +72,9 @@ jobs:
             sleep 5
           done
           exit 1
+      - name: Prune obsolete GitHub release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 publish.py dist --prune-release-assets
+      - name: Prune merged branches
+        uses: VM-Chinese-translate-group/VMCT-I18n-Patches/.github/actions/prune-merged-branches@15b3b39a0d6480fc875b256a4127fccf806ca9ec
