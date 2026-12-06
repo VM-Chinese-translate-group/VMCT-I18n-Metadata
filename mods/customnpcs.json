@@ -1,0 +1,17 @@
+[
+  {
+    "targetVersion": "1.20.1.20260711",
+    "minecraft": "1.20.1",
+    "loader": "forge",
+    "forge": "47.4.10",
+    "side": "BOTH",
+    "targetSha256": "604916a1cd0949fd426cab5fad8f839037d7e6f74d9f18a9afbeaa7731edfc38",
+    "target": "customnpcs",
+    "id": "vmct_i18n_customnpcs",
+    "patchVersion": "1.0.0",
+    "tag": "customnpcs-d339b2c63aea3da5e59332c034b0bb7bb6cecd75",
+    "packageFormat": 1,
+    "sha256": "905062c3ae999ed8d3e69f38a38a2555f0203e7a39fa0be08f18d1b1863c45aa",
+    "bytes": 5848
+  }
+]
