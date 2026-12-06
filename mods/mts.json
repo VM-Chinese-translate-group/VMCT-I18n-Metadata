@@ -9,9 +9,9 @@
     "target": "mts",
     "id": "vmct_i18n_patches",
     "patchVersion": "1.0.3",
-    "tag": "mts-76b3293f5be88b3c6a52bb57108e697190742a73",
+    "tag": "mts-bd116e114e9e301c084f974f8bfa134256ae80ec",
     "packageFormat": 1,
-    "sha256": "36007656d082a51402433a17e1f37c796a578f8f0e8412c09518e09be8d49759",
-    "bytes": 83679
+    "sha256": "6c3a0792850b221dda5d235fab2745a8515c34c02f67be7795e261798b8ee292",
+    "bytes": 104781
   }
 ]
