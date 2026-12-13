@@ -49,3 +49,21 @@ class ManifestTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "mismatch"):
                 publish.fetch(url, "0"*64, 3)
             self.assertEqual(fetch.call_count, 3)
+
+    def test_two_builds_same_version(self):
+        official = dict(self.row, targetSha256="d"*64, sha256="e"*64, patchVersion="1.1")
+        self.source.write_text(json.dumps([self.row, official]))
+        rows, assets = publish.manifest()
+        self.assertEqual(len(assets), 2)
+        text = publish.encode_catalog(rows, 1).decode()
+        self.assertIn("count=1\nvariantCount=1\n", text)
+        self.assertIn("patch.0.targetSha256=" + "c"*64, text)
+        self.assertIn("patch.1.targetSha256=" + "d"*64, text)
+
+    def test_unpinned_cannot_overlap(self):
+        wildcard = self.row.copy()
+        del wildcard["targetSha256"]
+        for rows in ([wildcard, self.row], [self.row, wildcard]):
+            self.source.write_text(json.dumps(rows))
+            with self.assertRaisesRegex(ValueError, "Overlapping"):
+                publish.manifest()

@@ -27,8 +27,14 @@ def field(pattern, value):
         raise ValueError(f"Invalid metadata value {value!r}")
     return value
 
+def selectors(row):
+    sides = ("CLIENT", "SERVER") if row["side"] == "BOTH" else (row["side"],)
+    return [(row["target"], row["targetVersion"], row["minecraft"], row["loader"], row["forge"], side)
+            for side in sides]
+
+
 def manifest():
-    seen = set()
+    seen = {}
     assets = {}
     rows = []
     for path in sorted(Path("mods").glob("*.json")):
@@ -45,11 +51,12 @@ def manifest():
             side = row["side"]
             if side not in ("CLIENT", "SERVER", "BOTH"):
                 raise ValueError(f"Invalid side for {target}: {side}")
-            for actual in ("CLIENT", "SERVER") if side == "BOTH" else (side,):
-                combination = (target, version, mc, loader, forge, actual)
-                if combination in seen:
+            target_digest = field(DIGEST, row["targetSha256"]) if "targetSha256" in row else None
+            for combination in selectors(row):
+                hashes = seen.setdefault(combination, set())
+                if target_digest in hashes or (hashes and (target_digest is None or None in hashes)):
                     raise ValueError(f"Overlapping patch compatibility: {combination}")
-                seen.add(combination)
+                hashes.add(target_digest)
 
             patch_id = field(ID, row["id"])
             release = field(TOKEN, row["patchVersion"])
@@ -96,6 +103,23 @@ def fetch(url, digest, length):
         raise ValueError(f"Patch SHA-256 or size mismatch at {url}")
     return data
 
+def encode_catalog(rows, sequence):
+    # Keep the first non-overlapping entries visible to old readers. New readers also
+    # verify the additional signed rows. The source order within a selector is stable.
+    base, variants, occupied = [], [], set()
+    for row in sorted(rows, key=lambda r: (r["target"], r["targetVersion"], r["minecraft"], r["loader"], r["forge"])):
+        keys = selectors(row)
+        if occupied.intersection(keys):
+            variants.append(row)
+        else:
+            base.append(row)
+            occupied.update(keys)
+    payload = [f"format=2\nsequence={sequence}\ncount={len(base)}\nvariantCount={len(variants)}\n"]
+    for index, row in enumerate(base + variants):
+        payload.extend(f"patch.{index}.{key}={value}\n" for key, value in row.items())
+    return "".join(payload).encode("ascii")
+
+
 def stage(folder, sequence):
     rows, assets = manifest()
     if not 0 < sequence or len(rows) > 256:
@@ -103,11 +127,7 @@ def stage(folder, sequence):
     folder.mkdir(parents=True, exist_ok=True)
     for name, (url, digest, length) in assets.items():
         (folder / name).write_bytes(fetch(url, digest, length))
-    ordered = sorted(rows, key=lambda r: (r["target"], r["targetVersion"], r["minecraft"], r["forge"], r["side"]))
-    payload = [f"format=2\nsequence={sequence}\ncount={len(ordered)}\n"]
-    for index, row in enumerate(ordered):
-        payload.extend(f"patch.{index}.{key}={value}\n" for key, value in row.items())
-    encoded = "".join(payload).encode("ascii")
+    encoded = encode_catalog(rows, sequence)
     if len(encoded) > 190 * 1024:
         raise ValueError("Catalog exceeds the client envelope size limit")
     signer = base64.b64decode(os.environ["VMCT_SIGNING_KEY"], validate=True)
