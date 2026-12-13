@@ -35,3 +35,17 @@ class ManifestTest(unittest.TestCase):
         self.source.write_text(json.dumps([dict(self.row,distribution="early")]))
         with self.assertRaisesRegex(ValueError, "audited"):
             publish.manifest()
+
+    def test_mirror_network_failure_retries_but_invalid_bytes_do_not(self):
+        from io import BytesIO
+        from unittest.mock import patch
+        from urllib.error import HTTPError
+        url = publish.ESA + "fixture.zip"
+        with patch.object(publish, "sleep"), patch.object(publish, "urlopen") as fetch:
+            fetch.side_effect = [HTTPError(url, 525, "TLS", {}, None), BytesIO(b"abc")]
+            self.assertEqual(publish.fetch(url, publish.sha256(b"abc").hexdigest(), 3), b"abc")
+            self.assertEqual(fetch.call_count, 2)
+            fetch.side_effect = [BytesIO(b"bad")]
+            with self.assertRaisesRegex(ValueError, "mismatch"):
+                publish.fetch(url, "0"*64, 3)
+            self.assertEqual(fetch.call_count, 3)

@@ -8,6 +8,9 @@ import re
 import subprocess
 import tempfile
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError
+from time import sleep
+from http.client import IncompleteRead
 
 DIGEST = re.compile(r"[0-9a-f]{64}")
 TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.+-]{0,127}")
@@ -77,9 +80,18 @@ def manifest():
     return rows, assets
 
 def fetch(url, digest, length):
-    request = Request(url, headers={"User-Agent": "VMCT-I18n-CI", "Cache-Control": "no-cache"})
-    with urlopen(request, timeout=120) as response:
-        data = response.read(length + 1)
+    # Content-addressed ZIPs can use the nearest cached copy. Always verify the actual bytes.
+    request = Request(url, headers={"User-Agent": "VMCT-I18n-CI"})
+    for delay in (1, 2, 4, 8, 12, 15, 0):
+        try:
+            with urlopen(request, timeout=20) as response:
+                data = response.read(length + 1)
+            break
+        except (OSError, IncompleteRead) as exc:
+            if not delay or (isinstance(exc, HTTPError) and exc.code < 500 and exc.code not in (408, 429)):
+                raise
+            print(f"{url}: {exc}; retrying in {delay}s", flush=True)
+            sleep(delay)
     if len(data) != length or sha256(data).hexdigest() != digest:
         raise ValueError(f"Patch SHA-256 or size mismatch at {url}")
     return data
