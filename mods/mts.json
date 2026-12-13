@@ -9,9 +9,12 @@
     "target": "mts",
     "id": "vmct_i18n_patches",
     "patchVersion": "1.0.3",
-    "tag": "mts-bd116e114e9e301c084f974f8bfa134256ae80ec",
+    "tag": "mts-a7a4b47d02ae0b7ae5b91d025da2a9c6bf75cef2",
     "packageFormat": 1,
-    "sha256": "6c3a0792850b221dda5d235fab2745a8515c34c02f67be7795e261798b8ee292",
-    "bytes": 104781
+    "sha256": "c70e637b20fdb1c41e82a2a9b485f1f734a3489c4e9d9737a54af7ad104efb7d",
+    "bytes": 104860,
+    "sourceHash": "7e926da7078a8beef63ca0eda6d7cb6a3a92d7d3e857d19dc2eff322e90690c8",
+    "implementation": "mts/forge-1.20.1/25.x",
+    "distribution": "runtime"
   }
 ]

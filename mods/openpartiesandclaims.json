@@ -1,6 +1,7 @@
 [
   {
     "targetVersion": "0.33.0",
+    "targetSha256": "dc9bac197864da55a76fd84ac5c5a5789afffcf7ea15a3831a08e651b0691e7b",
     "minecraft": "1.20.1",
     "loader": "forge",
     "forge": "47.4.10",
@@ -8,9 +9,12 @@
     "target": "openpartiesandclaims",
     "id": "vmct_i18n_openpartiesandclaims",
     "patchVersion": "1.0.1",
-    "tag": "openpartiesandclaims-0a4875e8d59496f2a3c3adf60f08a84a2dd20019",
+    "tag": "openpartiesandclaims-a7a4b47d02ae0b7ae5b91d025da2a9c6bf75cef2",
     "packageFormat": 1,
-    "sha256": "fcea83e392310b34deca13c54f4c736628360d49d45aa3c9789863340127855d",
-    "bytes": 11575
+    "sha256": "3d6e061af0e0d86c5ff4a349926122a376360f3d36d8f5ea7e09e0264e620caf",
+    "bytes": 11651,
+    "sourceHash": "ec9672316907bb9bc1e36c1410f342b4848284db9e92942125aea99c93a4bb93",
+    "implementation": "openpartiesandclaims/forge-1.20.1/0.33.x",
+    "distribution": "runtime"
   }
 ]

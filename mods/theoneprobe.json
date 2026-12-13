@@ -1,6 +1,7 @@
 [
   {
     "targetVersion": "1.20.1-10.0.5",
+    "targetSha256": "acba70da4e61b4df44e2a04885d879d91127fb387635c8938bd7747b4af69247",
     "minecraft": "1.20.1",
     "loader": "forge",
     "forge": "47.4.10",
@@ -8,9 +9,12 @@
     "target": "theoneprobe",
     "id": "vmct_i18n_theoneprobe",
     "patchVersion": "1.0.2",
-    "tag": "theoneprobe-f0fbfcc0101b217149a932ca13e77b77f2aad0da",
+    "tag": "theoneprobe-a7a4b47d02ae0b7ae5b91d025da2a9c6bf75cef2",
     "packageFormat": 1,
-    "sha256": "f24a00c2eca80135ce76c481f6b7ab1693a36fe99cee2638178cc670a5f160dd",
-    "bytes": 23678
+    "sha256": "f8f860fcc467d14ea12ec6a3a0e0743bb8bc31aa90193f725c2223d00ca0d847",
+    "bytes": 23756,
+    "sourceHash": "d74f277dfa852879e0dfd0ba4e68649bf5579798c0ac8d14d7510c3e3e4b1341",
+    "implementation": "theoneprobe/forge-1.20.1/10.x",
+    "distribution": "runtime"
   }
 ]
