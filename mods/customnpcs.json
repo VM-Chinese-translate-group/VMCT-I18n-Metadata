@@ -9,11 +9,11 @@
     "target": "customnpcs",
     "id": "vmct_i18n_customnpcs",
     "patchVersion": "1.0.0",
-    "tag": "customnpcs-a7a4b47d02ae0b7ae5b91d025da2a9c6bf75cef2",
+    "tag": "customnpcs-ae79ff0b76debb69131ea09aca659c2c19d56fa3",
     "packageFormat": 1,
     "sha256": "a71cceca7024370c318ac451c82d015c2e618cb85dd1e548dd216b5937ed459b",
     "bytes": 5874,
-    "sourceHash": "8f8d5fef715cf9aaf89814a4b7ce02996acae91cea40c0cfdbe93f278fc1f04a",
+    "sourceHash": "7e2ec0d7ceda4c283acea5fcf9812ba94de96f8e88acfb90910a92e28993ead3",
     "implementation": "customnpcs/forge-1.20.1/20260711",
     "distribution": "runtime"
   }
