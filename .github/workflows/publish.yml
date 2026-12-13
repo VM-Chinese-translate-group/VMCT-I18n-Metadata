@@ -28,6 +28,7 @@ jobs:
         with:
           oidc-provider-arn: ${{ vars.ALIYUN_OIDC_PROVIDER }}
           role-to-assume: ${{ vars.ALIYUN_PUBLISH_ROLE }}
+      - run: python3 -m unittest test_publish
       - name: Stage and sign the catalog
         env:
           VMCT_SIGNING_KEY: ${{ secrets.VMCT_SIGNING_KEY }}

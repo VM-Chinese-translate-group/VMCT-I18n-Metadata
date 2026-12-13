@@ -1,0 +1,37 @@
+import json
+import tempfile
+import unittest
+from contextlib import chdir
+from pathlib import Path
+import publish
+
+
+class ManifestTest(unittest.TestCase):
+    def setUp(self):
+        work = tempfile.TemporaryDirectory()
+        self.addCleanup(work.cleanup)
+        self.enterContext(chdir(work.name))
+        Path("mods").mkdir()
+        self.source = Path("mods/example.json")
+        self.row = dict(target="example", targetVersion="2.0", minecraft="1.20.1", loader="forge",
+                        forge="47.4.10", side="CLIENT", id="vmct_example", patchVersion="1.0",
+                        distribution="resource", packageFormat=1, sha256="a"*64, bytes=123,
+                        tag="example-" + "b"*40, targetSha256="c"*64)
+
+    def test_shared_zip(self):
+        self.source.write_text(json.dumps([self.row, dict(self.row,targetVersion="2.1",targetSha256="d"*64)]))
+        rows, assets = publish.manifest()
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(len(assets), 1)
+        self.assertNotEqual(rows[0]["targetSha256"], rows[1]["targetSha256"])
+        self.assertEqual(rows[1]["distribution"], "resource")
+
+    def test_reject_overlap(self):
+        self.source.write_text(json.dumps([self.row, dict(self.row,side="BOTH")]))
+        with self.assertRaisesRegex(ValueError, "Overlapping"):
+            publish.manifest()
+
+    def test_early_requires_audited_target(self):
+        self.source.write_text(json.dumps([dict(self.row,distribution="early")]))
+        with self.assertRaisesRegex(ValueError, "audited"):
+            publish.manifest()

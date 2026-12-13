@@ -64,6 +64,14 @@ def manifest():
             assets[name] = asset
             rows.append(dict(target=target, targetVersion=version, minecraft=mc, loader=loader, forge=forge,
                              side=side, id=patch_id, patchVersion=release, sha256=digest, bytes=length))
+            kind = row.get("distribution", "runtime")
+            if kind not in ("runtime", "resource", "early"):
+                raise ValueError(f"Invalid patch distribution for {target}")
+            if kind == "early" and (target != "super_early" or side != "CLIENT" or "targetSha256" not in row):
+                raise ValueError("Early patches require an audited client target")
+            if (target == "super_early") != (kind == "early"):
+                raise ValueError("Unexpected Super Early distribution")
+            rows[-1]["distribution"] = kind
             if "targetSha256" in row:
                 rows[-1]["targetSha256"] = field(DIGEST, row["targetSha256"])
     return rows, assets
@@ -88,6 +96,8 @@ def stage(folder, sequence):
     for index, row in enumerate(ordered):
         payload.extend(f"patch.{index}.{key}={value}\n" for key, value in row.items())
     encoded = "".join(payload).encode("ascii")
+    if len(encoded) > 190 * 1024:
+        raise ValueError("Catalog exceeds the client envelope size limit")
     signer = base64.b64decode(os.environ["VMCT_SIGNING_KEY"], validate=True)
     with tempfile.TemporaryDirectory() as scratch:
         key = Path(scratch) / "signer.der"
